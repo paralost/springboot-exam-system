@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>答题记录 - 在线刷题系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 { color: #333; font-size: 22px; }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-primary { background: #409eff; color: white; }
+        .btn-danger { background: #f56c6c; color: white; }
+        .btn:hover { opacity: 0.85; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
+        }
+        .record-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .record-item:last-child { border-bottom: none; }
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .record-time { color: #999; font-size: 12px; }
+        .record-title {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .record-answers {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+        }
+        .user-answer.correct { color: #67c23a; }
+        .user-answer.wrong { color: #f56c6c; }
+        .correct-answer { color: #67c23a; }
+        .analysis {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f5f7fa;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666;
+        }
+        .empty {
+            text-align: center;
+            padding: 60px;
+            color: #999;
+        }
+        .pagination {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .tag.correct { background: #f0f9eb; color: #67c23a; }
+        .tag.wrong { background: #fef0f0; color: #f56c6c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 我的答题记录</h1>
+            <div>
+                <button class="btn btn-primary" onclick="location.href='exam.html'">去刷题</button>
+                <button class="btn btn-danger" onclick="logout()" style="margin-left:10px;">退出</button>
+            </div>
+        </div>
+        <div id="recordsList"></div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        
+        function loadRecords() {
+            fetch(`getRecords.php?page=${currentPage}`, { credentials: 'include' })
+                .then(res => res.json())
+                .then(res => {
+                    if (res.code !== 200) {
+                        alert(res.msg);
+                        location.href = 'index.html';
+                        return;
+                    }
+                    renderRecords(res.data.list);
+                });
+        }
+        
+        function renderRecords(records) {
+            const container = document.getElementById('recordsList');
+            
+            if (records.length === 0) {
+                container.innerHTML = '<div class="card empty">暂无答题记录，快去刷题吧~</div>';
+                return;
+            }
+            
+            container.innerHTML = records.map(r => {
+                const isCorrect = r.is_correct == 1;
+                return `
+                <div class="card record-item">
+                    <div class="record-header">
+                        <span class="tag ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✅ 正确' : '❌ 错误'}</span>
+                        <span class="record-time">${r.created_at}</span>
+                    </div>
+                    <div class="record-title">${r.title}</div>
+                    <div class="record-answers">
+                        <span class="user-answer ${isCorrect ? 'correct' : 'wrong'}">你的答案：${r.user_answer}</span>
+                        ${!isCorrect ? `<span class="correct-answer">正确答案：${r.correct_answer}</span>` : ''}
+                    </div>
+                    ${r.analysis ? `<div class="analysis">💡 解析：${r.analysis}</div>` : ''}
+                </div>`;
+            }).join('');
+        }
+        
+        function logout() {
+            fetch('logout.php').then(() => location.href = 'index.html');
+        }
+        
+        loadRecords();
+    </script>
+</body>
+</html>

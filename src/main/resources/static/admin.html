@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员后台 - 刷题系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header h1 { color: #333; font-size: 22px; }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 10px 20px;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: #409eff;
+            color: white;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-primary { background: #409eff; color: white; }
+        .btn-danger { background: #f56c6c; color: white; }
+        .btn-success { background: #67c23a; color: white; }
+        .btn-warning { background: #e6a23c; color: white; }
+        .btn-default { background: #909399; color: white; }
+        .btn:hover { opacity: 0.85; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .toolbar select, .toolbar input {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .batch-bar {
+            padding: 12px;
+            background: #fff7e6;
+            border: 1px solid #e6a23c;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            align-items: center;
+            gap: 15px;
+        }
+        .batch-bar.show { display: flex; }
+        .batch-bar span { color: #e6a23c; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f5f7fa;
+            font-weight: 600;
+            color: #666;
+        }
+        tr:hover { background: #f5f7fa; }
+        .tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .tag-single { background: #ecf5ff; color: #409eff; }
+        .tag-multi { background: #fdf6ec; color: #e6a23c; }
+        .tag-a { background: #ecf5ff; color: #409eff; }
+        .tag-b { background: #f0f9eb; color: #67c23a; }
+        .tag-c { background: #fdf6ec; color: #e6a23c; }
+        .tag-d { background: #fef0f0; color: #f56c6c; }
+        .pagination {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .pagination button {
+            margin: 0 5px;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-title {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .form-actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        .hidden { display: none !important; }
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .import-area {
+            border: 2px dashed #dcdfe6;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .import-area:hover { border-color: #409eff; }
+        .import-tip {
+            background: #f5f7fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+        /* ========== 移动端完整适配 ========== */
+        @media (max-width: 768px) {
+            body { padding: 8px; }
+            .container { width: 100%; }
+            .card { padding: 12px; }
+            .header { padding: 15px; flex-direction: column; align-items: flex-start; }
+            .header h1 { font-size: 18px; }
+            .tabs { gap: 6px; }
+            .tab { padding: 8px 12px; font-size: 13px; }
+            .toolbar { gap: 8px; }
+            .toolbar select, .toolbar input { flex: 1; min-width: 100px; }
+            .btn { padding: 6px 12px; font-size: 13px; }
+            
+            /* 表格移动端优化 */
+            .batch-bar { flex-wrap: wrap; gap: 8px; padding: 10px; }
+            table { display: block; overflow-x: auto; font-size: 12px; white-space: nowrap; }
+            th, td { padding: 10px 6px; }
+            th:nth-child(6), td:nth-child(6) { display: none; } /* 隐藏答案列 */
+            
+            /* 弹窗优化 */
+            .modal-content { width: 95%; padding: 20px; margin: 10px; }
+            .checkbox-group { grid-template-columns: repeat(2, 1fr); }
+            
+            /* 分页优化 */
+            .pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+            .pagination button { margin: 2px; padding: 6px 10px; font-size: 12px; }
+            .pagination span { width: 100%; text-align: center; margin-top: 8px; font-size: 12px; }
+        }
+        
+        @media (max-width: 480px) {
+            th:nth-child(5), td:nth-child(5) { display: none; } /* 隐藏章节列 */
+            th:nth-child(7), td:nth-child(7) { display: none; } /* 隐藏错误数列 */
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .toolbar select, .toolbar input { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ 管理员后台</h1>
+            <div>
+                <button class="btn btn-primary" onclick="location.href='exam.html'">去刷题</button>
+                <button class="btn btn-danger" onclick="logout()" style="margin-left:10px;">退出</button>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('question')">📋 题目管理</button>
+            <button class="tab" onclick="switchTab('chapter')">📚 章节管理</button>
+            <button class="tab" onclick="switchTab('import')">📄 批量导入</button>
+            <button class="tab" onclick="switchTab('user')">👥 用户管理</button>
+        </div>
+
+        <!-- 题目管理 -->
+        <div id="tab-question" class="tab-content">
+            <div class="card">
+                <div class="toolbar">
+                    <select id="filterChapter" onchange="loadQuestions()">
+                        <option value="">全部章节</option>
+                    </select>
+                    <input type="text" id="searchKeyword" placeholder="搜索题目..." onkeyup="if(event.keyCode==13)loadQuestions()">
+                    <button class="btn btn-primary" onclick="loadQuestions()">搜索</button>
+                    <button class="btn btn-success" onclick="openAddModal()">+ 新增题目</button>
+                    <button class="btn btn-primary" onclick="refresh()">刷新</button>
+                </div>
+                
+                <!-- 批量操作栏 -->
+                <div class="batch-bar" id="batchBar">
+                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                    <span id="selectedCount">已选择 0 项</span>
+                    <button class="btn btn-danger btn-sm" onclick="batchDelete()" id="batchDeleteBtn" disabled>批量删除</button>
+                    <button class="btn btn-warning btn-sm" onclick="batchClear()">取消选择</button>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th width="40"></th>
+                            <th width="60">ID</th>
+                            <th>题目</th>
+                            <th width="80">题型</th>
+                            <th width="100">章节</th>
+                            <th width="80">答案</th>
+                            <th width="70">错误数</th>
+                            <th width="120">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="questionList"></tbody>
+                </table>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+
+        <!-- 章节管理 -->
+        <div id="tab-chapter" class="tab-content hidden">
+            <div class="card">
+                <div class="toolbar">
+                    <button class="btn btn-success" onclick="openChapterModal()">+ 新增章节</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th width="60">ID</th>
+                            <th>章节名称</th>
+                            <th width="100">排序</th>
+                            <th width="120">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="chapterList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 批量导入 -->
+        <div id="tab-import" class="tab-content hidden">
+            <div class="card">
+                <div class="import-area" onclick="document.getElementById('csvFile').click()">
+                    <div style="font-size:48px;margin-bottom:15px;">📄</div>
+                    <div>点击或拖拽上传CSV文件</div>
+                    <input type="file" id="csvFile" accept=".csv" style="display:none;" onchange="importCsv(this)">
+                </div>
+                <div class="import-tip">
+                    <strong>CSV格式说明：</strong><br>
+                    每行格式：题目,题型(single/multiple),选项A,选项B,选项C,选项D,答案,章节,解析<br>
+                    示例："软件测试的目的是？",single,"发现错误","证明正确","提高质量","减少成本",A,软件测试基础,测试的目的就是发现错误
+                </div>
+            </div>
+        </div>
+
+        <!-- 用户管理 -->
+        <div id="tab-user" class="tab-content hidden">
+            <div class="card">
+                <div class="toolbar">
+                    <button class="btn btn-success" onclick="openUserModal()">+ 新增用户</button>
+                </div>
+                <table>
+    <script>
+        let currentPage = 1;
+        let editingId = 0;
+        let selectedIds = new Set();
+        
+        // 切换标签
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            
+            if (tab === 'chapter') loadChapters();
+            if (tab === 'user') loadUsers();
+        }
+        
+        // 加载章节筛选
+        function loadChapterFilter() {
+            fetch('getChapters.php')
+                .then(res => res.json())
+                .then(res => {
+                    if (res.code === 200) {
+                        const select = document.getElementById('filterChapter');
+                        res.data.forEach(ch => {
+                            select.innerHTML += `<option value="${ch.name}">${ch.name}</option>`;
+                        });
+                    }
+                });
+        }
+        
+        // 加载题目列表
+        function loadQuestions(resetPage = true) {
+            // ✅ 筛选/搜索时重置到第1页（翻页时不重置）
+            if (resetPage) currentPage = 1;
+            
+            const chapter = document.getElementById('filterChapter').value;
+            const keyword = document.getElementById('searchKeyword').value;
+            let url = `admin_question.php?action=list&page=${currentPage}`;
+            if (chapter) url += '&chapter=' + encodeURIComponent(chapter);
+            if (keyword) url += '&keyword=' + encodeURIComponent(keyword);
+            
+            fetch(url, { credentials: 'include' })
+                .then(res => res.json())
+                .then(res => {
+                    if (res.code !== 200) {
+                        alert('请先登录');
+                        location.href = 'index.html';
+                        return;
+                    }
+                    renderQuestions(res.data.list);
+                    renderPagination(res.data.total, res.data.page, res.data.pageSize);
+                });
+            selectedIds.clear();
+            updateBatchBar();
+        }
+        
+        function renderQuestions(list) {
+            const tbody = document.getElementById('questionList');
+            tbody.innerHTML = list.map(q => {
+                const answerTags = q.answer.split('').map(a => 
+                    `<span class="tag tag-${a.toLowerCase()}">${a}</span>`
+                ).join('');
+                const checked = selectedIds.has(q.id) ? 'checked' : '';
+                return `
+                <tr>
+                    <td><input type="checkbox" class="row-checkbox" data-id="${q.id}" ${checked} onchange="toggleSelect(${q.id})"></td>
+                    <td>${q.id}</td>
+                    <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${q.title}</td>
+                    <td><span class="tag tag-${q.type}">${q.type==='multiple'?'多选':'单选'}</span></td>
+                    <td>${q.chapter || '-'}</td>
+                    <td>${answerTags}</td>
+                    <td>${q.error_count || 0}</td>
+                    <td>
+                        <button class="btn btn-primary" style="padding:4px 8px;font-size:12px;" onclick="editQuestion(${q.id})">编辑</button>
+                        <button class="btn btn-danger" style="padding:4px 8px;font-size:12px;" onclick="deleteQuestion(${q.id})">删除</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+        
+        // 批量选择
+        function toggleSelect(id) {
+            if (selectedIds.has(id)) {
+                selectedIds.delete(id);
+            } else {
+                selectedIds.add(id);
+            }
+            updateBatchBar();
+        }
+        
+        function toggleSelectAll() {
+            const checked = document.getElementById('selectAll').checked;
+            document.querySelectorAll('.row-checkbox').forEach(cb => {
+                const id = parseInt(cb.dataset.id);
+                cb.checked = checked;
+                checked ? selectedIds.add(id) : selectedIds.delete(id);
+            });
+            updateBatchBar();
+        }
+        
+        function updateBatchBar() {
+            const bar = document.getElementById('batchBar');
+            const count = selectedIds.size;
+            document.getElementById('selectedCount').textContent = `已选择 ${count} 项`;
+            document.getElementById('batchDeleteBtn').disabled = count === 0;
+            document.getElementById('selectAll').checked = count > 0 && count === document.querySelectorAll('.row-checkbox').length;
+            if (count > 0) {
+                bar.classList.add('show');
+            } else {
+                bar.classList.remove('show');
+            }
+        }
+        
+        function batchClear() {
+            selectedIds.clear();
+            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
+            document.getElementById('selectAll').checked = false;
+            updateBatchBar();
+        }
+        
+        function renderPagination(total, current, pageSize) {
+            const totalPages = Math.ceil(total / pageSize);
+            const container = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            let html = '';
+            
+            // 上一页
+            html += `<button class="btn btn-sm ${current <= 1 ? 'btn-disabled' : 'btn-primary'}" 
+                onclick="goPage(${current - 1})" ${current <= 1 ? 'disabled' : ''}>⬅ 上一页</button>`;
+            
+            // 页码
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= current - 2 && i <= current + 2)) {
+                    html += `<button class="btn btn-sm ${i === current ? 'btn-success' : 'btn-primary'}" 
+                        onclick="goPage(${i})">${i}</button>`;
+                } else if (i === current - 3 || i === current + 3) {
+                    html += '<span style="padding: 0 8px;">...</span>';
+                }
+            }
+            
+            // 下一页
+            html += `<button class="btn btn-sm ${current >= totalPages ? 'btn-disabled' : 'btn-primary'}" 
+                onclick="goPage(${current + 1})" ${current >= totalPages ? 'disabled' : ''}>下一页 ➡</button>`;
+            
+            html += `<span style="margin-left: 15px; color: #666;">共 ${total} 题，第 ${current}/${totalPages} 页</span>`;
+            
+            container.innerHTML = html;
+        }
+        
+        function goPage(page) {
+            currentPage = page;
+            loadQuestions(false); // ✅ 翻页时不重置页码
+        }
+        
+        function batchDelete() {
+            if (selectedIds.size === 0) return;
+            if (!confirm(`确定删除选中的 ${selectedIds.size} 道题目吗？`)) return;
+            
+            // 逐个删除（简单实现）
+            let promises = Array.from(selectedIds).map(id => 
+                fetch(`admin_question.php?action=delete&id=${id}`, { credentials: 'include' })
+            );
+            Promise.all(promises).then(() => {
+                alert('批量删除成功');
+                loadQuestions();
+            });
+        }
+        
+        function openAddModal() {
+            editingId = 0;
+            document.getElementById('modalTitle').textContent = '新增题目';
+            document.getElementById('q_title').value = '';
+            document.getElementById('q_type').value = 'single';
+            document.getElementById('q_a').value = '';
+            document.getElementById('q_b').value = '';
+            document.getElementById('q_c').value = '';
+            document.getElementById('q_d').value = '';
+            document.getElementById('q_chapter').value = '';
+            document.getElementById('q_analysis').value = '';
+            document.querySelectorAll('#answerCheckboxes input').forEach(cb => cb.checked = false);
+            toggleAnswerType();
+            document.getElementById('questionModal').classList.add('show');
+        }
+        
+        function toggleAnswerType() {
+            const isMulti = document.getElementById('q_type').value === 'multiple';
+            document.querySelectorAll('#answerCheckboxes input').forEach(cb => {
+                cb.type = isMulti ? 'checkbox' : 'radio';
+                cb.name = isMulti ? '' : 'answer';
+            });
+        }
+        
+        function editQuestion(id) {
+            fetch(`admin_question.php?action=detail&id=${id}`, { credentials: 'include' })
+                .then(res => res.json())
+                .then(res => {
+                    const q = res.data;
+                    editingId = id;
+                    document.getElementById('modalTitle').textContent = '编辑题目';
+                    document.getElementById('q_title').value = q.title;
+                    document.getElementById('q_type').value = q.type;
+                    document.getElementById('q_a').value = q.option_a;
+                    document.getElementById('q_b').value = q.option_b;
+                    document.getElementById('q_c').value = q.option_c;
+                    document.getElementById('q_d').value = q.option_d;
+                    document.getElementById('q_chapter').value = q.chapter || '';
+                    document.getElementById('q_analysis').value = q.analysis || '';
+                    toggleAnswerType();
+                    document.querySelectorAll('#answerCheckboxes input').forEach(cb => {
+                        cb.checked = q.answer.includes(cb.value);
+                    });
+                    document.getElementById('questionModal').classList.add('show');
+                });
+        }
+        
+        function saveQuestion() {
+            const answers = [];
+            document.querySelectorAll('#answerCheckboxes input:checked').forEach(cb => answers.push(cb.value));
+            if (answers.length === 0) {
+                alert('请选择正确答案');
+                return;
+            }
+            
+            const data = {
+                title: document.getElementById('q_title').value,
+                type: document.getElementById('q_type').value,
+                option_a: document.getElementById('q_a').value,
+                option_b: document.getElementById('q_b').value,
+                option_c: document.getElementById('q_c').value,
+                option_d: document.getElementById('q_d').value,
+                answer: answers.sort().join(''),
+                chapter: document.getElementById('q_chapter').value,
+                analysis: document.getElementById('q_analysis').value,
+                id: editingId
+            };
+            
+            fetch('admin_question.php?action=save', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: Object.keys(data).map(k => `${k}=${encodeURIComponent(data[k])}`).join('&')
+            }).then(() => {
+                alert('保存成功');
+                closeModal();
+                loadQuestions();
+            });
+        }
+        
+        function deleteQuestion(id) {
+            if (!confirm('确定删除这道题目吗？')) return;
+            fetch(`admin_question.php?action=delete&id=${id}`, { credentials: 'include' })
+                .then(() => {
+                    alert('删除成功');
+                    loadQuestions();
+                });
+        }
+        
+        function closeModal() {
+            document.getElementById('questionModal').classList.remove('show');
+        }
+        
+        function loadChapters() {
+            fetch('admin_chapter.php?action=list', { credentials: 'include' })
+                .then(res => res.json())
+                .then(res => {
+                    const tbody = document.getElementById('chapterList');
+                    tbody.innerHTML = res.data.map(ch => `
+                        <tr>
+                            <td>${ch.id}</td>
+                            <td>${ch.name}</td>
+                            <td>${ch.sort_order}</td>
+                            <td>
+                                <button class="btn btn-danger" style="padding:4px 8px;font-size:12px;">删除</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                });
+        }
+        
+        function loadUsers() {
+            fetch('admin_user.php?action=list', { credentials: 'include' })
+                .then(res => res.json())
+                .then(res => {
+                    const tbody = document.getElementById('userList');
+                    tbody.innerHTML = res.data.map(u => `
+                        <tr>
+                            <td>${u.id}</td>
+                            <td>${u.username}</td>
+                            <td>${u.nickname || '-'}</td>
+                            <td><span class="tag tag-${u.role}">${u.role}</span></td>
+                            <td>${u.created_at}</td>
+                        </tr>
+                    `).join('');
+                });
+        }
+        
+        // 初始化
+        loadChapterFilter();
+        loadQuestions();
+    </script>
+</body>
+</html>
