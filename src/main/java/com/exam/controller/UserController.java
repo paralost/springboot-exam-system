@@ -56,7 +56,10 @@ public class UserController {
         if (userService.isLoggedIn(session)) {
             Map<String, Object> data = new HashMap<>();
             data.put("username", session.getAttribute("username"));
-            data.put("role", session.getAttribute("role"));
+            // ✅ 修复：统一转小写 admin/user，解决大小写不匹配问题
+            Object roleObj = session.getAttribute("role");
+            String role = roleObj != null ? roleObj.toString().toLowerCase() : "user";
+            data.put("role", role);
             return Result.success("已登录", data);
         }
         return Result.error(401, "未登录");
